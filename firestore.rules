@@ -1,0 +1,110 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'psihologiabelforta@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll(['authorName', 'haircut', 'rating', 'comment', 'createdAt'])
+        && data.keys().hasOnly(['authorName', 'haircut', 'rating', 'comment', 'createdAt'])
+        && data.authorName is string
+        && data.authorName.size() >= 2
+        && data.authorName.size() <= 50
+        && data.haircut is string
+        && data.haircut.size() >= 2
+        && data.haircut.size() <= 60
+        && data.rating is int
+        && data.rating >= 1
+        && data.rating <= 5
+        && data.comment is string
+        && data.comment.size() >= 3
+        && data.comment.size() <= 400
+        && data.createdAt is timestamp;
+    }
+
+    function isValidProposal(data) {
+      return data.keys().hasAll(['candidateName', 'reason', 'proposedBy', 'status', 'createdAt'])
+        && data.keys().hasOnly(['candidateName', 'reason', 'proposedBy', 'status', 'createdAt'])
+        && data.candidateName is string
+        && data.candidateName.size() >= 2
+        && data.candidateName.size() <= 60
+        && data.reason is string
+        && data.reason.size() >= 3
+        && data.reason.size() <= 300
+        && data.proposedBy is string
+        && data.proposedBy.size() >= 2
+        && data.proposedBy.size() <= 50
+        && data.status is string
+        && data.status in ['pending', 'approved', 'rejected']
+        && data.createdAt is timestamp;
+    }
+
+    // Connection check document
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Admin lookup
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && request.auth.uid == adminId;
+      allow write: if false;
+    }
+
+    // Public reviews (bounded queries up to 100 docs, strict schema on create, immutable)
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if request.query.limit != null && request.query.limit <= 100;
+      allow create: if isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(reviewId) && isAdmin();
+    }
+
+    // Public blacklist nominations (bounded queries up to 100 docs, pending on create, admin moderation)
+    match /blacklistProposals/{proposalId} {
+      allow get: if isValidId(proposalId);
+      allow list: if request.query.limit != null && request.query.limit <= 100;
+      allow create: if isValidId(proposalId)
+        && isValidProposal(incoming())
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(proposalId)
+        && isAdmin()
+        && isValidProposal(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && existing().status == 'pending'
+        && incoming().status in ['approved', 'rejected'];
+      allow delete: if isValidId(proposalId) && isAdmin();
+    }
+  }
+}

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { onAuthStateChanged, User } from 'firebase/auth';
 import { ArrowUpRight, ShieldCheck, Scissors, Sparkles, Play, Crown, Camera } from 'lucide-react';
 import {
   BEST_CLIENT_PHOTOS,
@@ -7,8 +8,10 @@ import {
   StaffMember,
   TAG_TEMPLATES,
 } from './data/barberData';
+import { ADMIN_EMAIL, auth, signInAdmin, signOutAdmin } from './firebase';
 import { FramedImage } from './components/FramedImage';
 import { BookingModal } from './components/BookingModal';
+import { ReviewsSection } from './components/ReviewsSection';
 import { BlacklistSection } from './components/BlacklistSection';
 import { OnlineCounter } from './components/OnlineCounter';
 
@@ -33,6 +36,18 @@ export default function App() {
     TAG_TEMPLATES[0]
   );
   const [isPoludoVideoOpen, setIsPoludoVideoOpen] = useState(true);
+  const [authUser, setAuthUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setAuthUser(user);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const isAdmin = Boolean(
+    authUser && authUser.emailVerified && authUser.email === ADMIN_EMAIL
+  );
 
   const activeClientPhoto =
     BEST_CLIENT_PHOTOS.find((photo) => photo.id === activeClientPhotoId) ||
@@ -90,16 +105,16 @@ export default function App() {
               Прайс
             </a>
             <a
+              href="#reviews"
+              className="whitespace-nowrap shrink-0 transition-colors hover:text-ink hover:underline underline-offset-4"
+            >
+              Отзывы
+            </a>
+            <a
               href="#blacklist"
               className="whitespace-nowrap shrink-0 transition-colors hover:text-ink hover:underline underline-offset-4"
             >
               Чёрный список
-            </a>
-            <a
-              href="#contacts"
-              className="whitespace-nowrap shrink-0 transition-colors hover:text-ink hover:underline underline-offset-4"
-            >
-              Контакты
             </a>
           </nav>
 
@@ -660,8 +675,11 @@ export default function App() {
           </div>
         </section>
 
-        {/* Section 5: Blacklist with interactive flying tomatoes */}
-        <BlacklistSection />
+        {/* Section 5: Public Reviews (Firestore) */}
+        <ReviewsSection isAdmin={isAdmin} />
+
+        {/* Section 6: Blacklist with interactive flying tomatoes and community nominations */}
+        <BlacklistSection isAdmin={isAdmin} />
       </main>
 
       {/* Quiet Minimalist Footer */}
@@ -713,7 +731,7 @@ export default function App() {
               <p>© 2026 Барбершоп «Час Пик 2ПЛ». Все права под охраной.</p>
               <OnlineCounter />
             </div>
-            <div className="flex items-center gap-6">
+            <div className="flex flex-wrap items-center gap-6">
               <a href="#best-client" className="hover:text-paper">
                 Лучший клиент
               </a>
@@ -723,9 +741,29 @@ export default function App() {
               <a href="#price" className="hover:text-paper">
                 Прайс
               </a>
+              <a href="#reviews" className="hover:text-paper">
+                Отзывы
+              </a>
               <a href="#blacklist" className="hover:text-paper">
                 Чёрный список
               </a>
+              {isAdmin ? (
+                <button
+                  type="button"
+                  onClick={() => void signOutAdmin()}
+                  className="text-khaki underline underline-offset-4 hover:text-paper"
+                >
+                  Выйти (Владелец)
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void signInAdmin()}
+                  className="hover:text-paper underline underline-offset-4"
+                >
+                  Модерация
+                </button>
+              )}
             </div>
           </div>
         </div>

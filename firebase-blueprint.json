@@ -1,0 +1,89 @@
+{
+  "entities": {
+    "Review": {
+      "title": "Review",
+      "description": "Публичный отзыв клиента о стрижке в барбершопе Час Пик 2ПЛ",
+      "type": "object",
+      "properties": {
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50,
+          "description": "Имя или позывной автора отзыва"
+        },
+        "haircut": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Выбранная стрижка или услуга"
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Оценка от 1 до 5"
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 400,
+          "description": "Текст отзыва"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Время публикации отзыва"
+        }
+      },
+      "required": ["authorName", "haircut", "rating", "comment", "createdAt"]
+    },
+    "BlacklistProposal": {
+      "title": "BlacklistProposal",
+      "description": "Предложение кандидата в чёрный список барбершопа",
+      "type": "object",
+      "properties": {
+        "candidateName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Имя или ник кандидата в ЧС"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 300,
+          "description": "Причина добавления в чёрный список"
+        },
+        "proposedBy": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50,
+          "description": "Кто предложил"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "description": "Статус рассмотрения"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Время отправки предложения"
+        }
+      },
+      "required": ["candidateName", "reason", "proposedBy", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/reviews/{reviewId}": {
+      "schema": {
+        "$ref": "#/entities/Review"
+      },
+      "description": "Коллекция отзывов посетителей"
+    },
+    "/blacklistProposals/{proposalId}": {
+      "schema": {
+        "$ref": "#/entities/BlacklistProposal"
+      },
+      "description": "Коллекция предложений кандидатов в чёрный список"
+    }
+  }
+}
