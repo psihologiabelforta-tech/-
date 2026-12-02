@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, ShieldCheck, Scissors, Sparkles, Play, Crown, Camera, Ban } from 'lucide-react';
+import { ArrowUpRight, ShieldCheck, Scissors, Sparkles, Play, Crown, Camera } from 'lucide-react';
 import {
   BEST_CLIENT_PHOTOS,
-  BLACKLIST_ENTRIES,
   PRICE_LIST,
   STAFF_MEMBERS,
   StaffMember,
@@ -10,12 +9,16 @@ import {
 } from './data/barberData';
 import { FramedImage } from './components/FramedImage';
 import { BookingModal } from './components/BookingModal';
+import { BlacklistSection } from './components/BlacklistSection';
+import { OnlineCounter } from './components/OnlineCounter';
 
-function renderStaffIcon(member: StaffMember) {
-  if (member.id === 'owner') return <Crown className="h-4 w-4 text-khaki" />;
-  if (member.id === 'brad-pitt') return <Camera className="h-4 w-4 text-khaki" />;
-  if (member.isMonochrome) return <ShieldCheck className="h-4 w-4 text-khaki" />;
-  return <Scissors className="h-4 w-4 text-khaki" />;
+function renderStaffIcon(member: StaffMember, className = 'h-4 w-4 text-khaki') {
+  if (member.id === 'owner') return <Crown className={className} />;
+  if (member.id === 'brad-pitt') return <Camera className={className} />;
+  if (member.isMonochrome || member.id === 'security-assistant') {
+    return <ShieldCheck className={className} />;
+  }
+  return <Scissors className={className} />;
 }
 
 export default function App() {
@@ -412,8 +415,8 @@ export default function App() {
               ))}
             </div>
 
-            {/* Crew Row: Помощник/Фотограф Брэд Питт + Персонал со шваброй + Охрана */}
-            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {/* Crew Row: 2x2 grid for Помощник/Фотограф, Швабра, Охрана, Помощник охране */}
+            <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2">
               {crewStaff.map((member, index) => (
                 <article
                   key={member.id}
@@ -423,7 +426,9 @@ export default function App() {
                     <span className="font-display text-sm font-semibold tracking-wide">
                       0{index + 3} · {member.role}
                     </span>
-                    <span className="text-paper">{renderStaffIcon(member)}</span>
+                    <span className="text-paper">
+                      {renderStaffIcon(member, 'h-4 w-4 text-paper')}
+                    </span>
                   </div>
 
                   <div className="border-b border-ink bg-paper p-3">
@@ -458,7 +463,9 @@ export default function App() {
                           ? 'Пост №1 · Ч/Б режим'
                           : member.id === 'brad-pitt'
                             ? 'Голливудский свет'
-                            : 'Смена со шваброй'}
+                            : member.id === 'security-assistant'
+                              ? 'Пост №2 · Хранитель куртки'
+                              : 'Смена со шваброй'}
                       </span>
                       <button
                         type="button"
@@ -653,75 +660,8 @@ export default function App() {
           </div>
         </section>
 
-        {/* Section 5: Blacklist ("Чёрный список": skitova & Криштиану Роналду) */}
-        <section id="blacklist" className="border-b border-ink/15 bg-paper text-ink">
-          <div className="mx-auto max-w-[1200px] px-4 py-16 md:px-8 md:py-24">
-            <div className="flex flex-col justify-between gap-4 border-b border-ink/15 pb-8 md:flex-row md:items-end">
-              <div>
-                <p className="text-xs font-semibold tracking-wide text-khaki">
-                  Служба безопасности 2ПЛ · Стоп-лист
-                </p>
-                <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink md:text-5xl [text-wrap:balance]">
-                  Чёрный список
-                </h2>
-              </div>
-              <p className="max-w-md text-sm leading-relaxed text-ink/75">
-                Лица, которым временно или навсегда закрыт доступ к креслу.
-                Охрана помнит каждого в лицо и со спины.
-              </p>
-            </div>
-
-            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-              {BLACKLIST_ENTRIES.map((entry) => (
-                <article
-                  key={entry.id}
-                  className="flex flex-col border-2 border-ink bg-paper"
-                >
-                  <div className="flex items-center justify-between border-b border-ink bg-ink px-5 py-3 text-paper">
-                    <span className="font-display text-sm font-semibold tracking-wide tabular-nums">
-                      {entry.caseNumber} · {entry.name}
-                    </span>
-                    <Ban className="h-4 w-4 text-khaki" />
-                  </div>
-
-                  <div className="border-b border-ink bg-paper p-3">
-                    <div className="border-2 border-ink bg-ink p-1">
-                      <FramedImage
-                        src={entry.src}
-                        alt={`Чёрный список: ${entry.name} — ${entry.reason}`}
-                        className="aspect-square w-full"
-                        imgClassName={`${entry.imagePosition || 'object-center'} grayscale contrast-125`}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-1 flex-col justify-between p-6">
-                    <div>
-                      <p className="text-xs font-semibold tracking-wide text-khaki">
-                        Причина внесения
-                      </p>
-                      <h3 className="mt-1 font-display text-2xl font-bold text-ink">
-                        {entry.name}
-                      </h3>
-                      <p className="mt-2 text-base font-semibold text-ink">
-                        {entry.reason}
-                      </p>
-                    </div>
-
-                    <div className="mt-6 flex items-center justify-between border-t border-ink/15 pt-4 text-xs font-semibold">
-                      <span className="text-ink/70">
-                        {entry.status}
-                      </span>
-                      <span className="text-khaki whitespace-nowrap shrink-0">
-                        Статус · Бан 2ПЛ
-                      </span>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
+        {/* Section 5: Blacklist with interactive flying tomatoes */}
+        <BlacklistSection />
       </main>
 
       {/* Quiet Minimalist Footer */}
@@ -769,7 +709,10 @@ export default function App() {
           </div>
 
           <div className="mt-8 flex flex-col items-start justify-between gap-4 text-xs text-paper/55 sm:flex-row sm:items-center">
-            <p>© 2026 Барбершоп «Час Пик 2ПЛ». Все права под охраной.</p>
+            <div className="space-y-2">
+              <p>© 2026 Барбершоп «Час Пик 2ПЛ». Все права под охраной.</p>
+              <OnlineCounter />
+            </div>
             <div className="flex items-center gap-6">
               <a href="#best-client" className="hover:text-paper">
                 Лучший клиент

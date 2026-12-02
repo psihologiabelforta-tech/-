@@ -118,6 +118,16 @@ export const STAFF_MEMBERS: StaffMember[] = [
     isMonochrome: true,
     imagePosition: 'object-center',
   },
+  {
+    id: 'security-assistant',
+    name: 'Помощник охране',
+    role: 'Помощник охране',
+    department: 'Охрана тыла · Куртка · Перекус',
+    src: '/assets/aistudio/IMG_20261202_131955_938_ea95a5ff.jpg',
+    note: 'Незнающий побед, держит куртку старшего охранника.',
+    tier: 'crew',
+    imagePosition: 'object-[50%_20%]',
+  },
 ];
 
 export const PRICE_LIST: PriceItem[] = [

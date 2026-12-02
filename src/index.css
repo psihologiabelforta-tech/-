@@ -21,8 +21,50 @@
   }
 }
 
+@keyframes tomato-fly {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(var(--start-x, 0px), 160px) scale(1.7) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(0px, 0px) scale(0.85) rotate(var(--rot, 140deg));
+  }
+}
+
+@keyframes tomato-splat {
+  0%, 72% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.animate-tomato-fly {
+  animation: tomato-fly 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-tomato-splat {
+  animation: tomato-splat 1250ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .animate-tomato-fly,
+  .animate-tomato-splat {
+    animation-duration: 1ms;
   }
 }
