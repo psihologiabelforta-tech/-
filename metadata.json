@@ -1,0 +1,6 @@
+{
+  "name": "Час Пик 2ПЛ — Барбершоп",
+  "description": "Минималистичный барбершоп Час Пик 2ПЛ: легендарная стрижка 100ддд, персонал, охрана и честный прайс.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
