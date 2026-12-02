@@ -179,6 +179,7 @@ export interface BlacklistEntry {
   src: string;
   caseNumber: string;
   status: string;
+  imagePosition?: string;
 }
 
 export const BLACKLIST_ENTRIES: BlacklistEntry[] = [
@@ -205,6 +206,32 @@ export const BLACKLIST_ENTRIES: BlacklistEntry[] = [
     src: '/assets/aistudio/IMG_20261202_124355_707_10a64949.jpg',
     caseNumber: 'Дело №03',
     status: 'Капюшон должен быть на месте',
+  },
+  {
+    id: 'tamaev',
+    name: 'Асхаб Тамаев',
+    reason: 'За то, что шея больше, чем у барбера',
+    src: '/assets/aistudio/68fc8b89853e1d0f3f8442b84973e49e_b2786f2f.jpg',
+    caseNumber: 'Дело №04',
+    status: 'Нарушение габаритов зала',
+    imagePosition: 'object-[50%_10%]',
+  },
+  {
+    id: 'litvin',
+    name: 'Михаил Литвин',
+    reason: 'За то, что гранатовый Лит Энерджи — хуита',
+    src: '/assets/aistudio/fd470fca21b11b3c6b90c4135afd5d38_ea53b003.jpg',
+    caseNumber: 'Дело №05',
+    status: 'Вход с банкой запрещён',
+    imagePosition: 'object-center',
+  },
+  {
+    id: 'jack-russell',
+    name: 'Джек-рассел-терьер',
+    reason: 'За то, что пёс сука',
+    src: '/src/assets/images/jack_russell_blacklist_portrait_1796205109556.jpg',
+    caseNumber: 'Дело №06',
+    status: 'Намордник или на выход',
   },
 ];
 

@@ -690,7 +690,7 @@ export default function App() {
                         src={entry.src}
                         alt={`Чёрный список: ${entry.name} — ${entry.reason}`}
                         className="aspect-square w-full"
-                        imgClassName="object-center grayscale contrast-125"
+                        imgClassName={`${entry.imagePosition || 'object-center'} grayscale contrast-125`}
                       />
                     </div>
                   </div>
@@ -739,11 +739,21 @@ export default function App() {
 
             <div className="space-y-1.5 text-sm">
               <p className="text-xs font-semibold tracking-wide text-khaki">
-                Локация и режим
+                Локация и приём заявок
               </p>
               <p className="text-paper">Корпус 2ПЛ, учебный кабинет со стулом</p>
               <p className="tabular-nums text-paper/70">
                 Ежедневно · 09:30 – 18:00
+              </p>
+              <p className="pt-1">
+                <a
+                  href="https://t.me/etrmrg"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-khaki underline underline-offset-4 hover:text-paper"
+                >
+                  Telegram для заявок: @etrmrg
+                </a>
               </p>
             </div>
 
@@ -753,7 +763,7 @@ export default function App() {
                 onClick={() => openBooking(PRICE_LIST[0].id)}
                 className="min-h-[44px] bg-khaki px-6 py-3 text-sm font-semibold text-paper whitespace-nowrap shrink-0 transition-colors hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-khaki"
               >
-                Записаться на стрижку
+                Записаться через @etrmrg
               </button>
             </div>
           </div>

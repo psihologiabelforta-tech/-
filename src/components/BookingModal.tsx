@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, Check } from 'lucide-react';
+import { X, Check, Send, Copy } from 'lucide-react';
 import { PRICE_LIST, PriceItem, TAG_TEMPLATES } from '../data/barberData';
 
 interface BookingModalProps {
@@ -8,6 +8,8 @@ interface BookingModalProps {
   initialTemplate?: string;
   onClose: () => void;
 }
+
+const TELEGRAM_HANDLE = 'etrmrg';
 
 export const BookingModal: React.FC<BookingModalProps> = ({
   isOpen,
@@ -24,12 +26,16 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const [clientName, setClientName] = useState('');
   const [contact, setContact] = useState('');
   const [timeSlot, setTimeSlot] = useState('14:00');
+  const [promoCode, setPromoCode] = useState('');
+  const [copied, setCopied] = useState(false);
   const [error, setError] = useState('');
   const [submittedBooking, setSubmittedBooking] = useState<{
     name: string;
+    contact: string;
     service: PriceItem;
     time: string;
     template?: string;
+    promo?: string;
   } | null>(null);
 
   useEffect(() => {
@@ -70,17 +76,21 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       return;
     }
 
-    if (trimmedContact.length < 4) {
-      setError('Укажите телефон или ник для связи.');
+    if (trimmedContact.length < 3) {
+      setError('Укажите Telegram или телефон для обратной связи.');
       return;
     }
 
     setError('');
+    setCopied(false);
     setSubmittedBooking({
       name: trimmedName,
+      contact: trimmedContact,
       service: selectedService,
       time: timeSlot,
-      template: selectedService.id === 'spray-tag' ? selectedTemplate : undefined,
+      template:
+        selectedService.id === 'spray-tag' ? selectedTemplate : undefined,
+      promo: promoCode.trim() || undefined,
     });
   };
 
@@ -88,8 +98,43 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     setSubmittedBooking(null);
     setClientName('');
     setContact('');
+    setPromoCode('');
+    setCopied(false);
     setError('');
     onClose();
+  };
+
+  const buildTelegramText = () => {
+    if (!submittedBooking) return '';
+    const lines = [
+      'Заявка в барбершоп «Час Пик 2ПЛ»',
+      `Клиент: ${submittedBooking.name}`,
+      `Услуга: ${submittedBooking.service.name} (${submittedBooking.service.price})`,
+    ];
+    if (submittedBooking.template) {
+      lines.push(`Шаблон тэга: ${submittedBooking.template}`);
+    }
+    lines.push(`Время: Сегодня, ${submittedBooking.time}`);
+    lines.push(`Контакт: ${submittedBooking.contact}`);
+    if (submittedBooking.promo) {
+      lines.push(`Промокод: ${submittedBooking.promo}`);
+    }
+    return lines.join('\n');
+  };
+
+  const telegramText = buildTelegramText();
+  const telegramUrl = `https://t.me/${TELEGRAM_HANDLE}?text=${encodeURIComponent(
+    telegramText
+  )}`;
+
+  const handleCopyText = async () => {
+    if (!telegramText) return;
+    try {
+      await navigator.clipboard.writeText(telegramText);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
   };
 
   return (
@@ -101,19 +146,19 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       onClick={handleResetAndClose}
     >
       <div
-        className="w-full max-w-lg border-2 border-ink bg-paper text-ink p-6 md:p-8"
+        className="w-full max-w-lg border-2 border-ink bg-paper text-ink p-6 md:p-8 max-h-[92vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-ink/15 pb-4">
           <div>
             <p className="text-xs font-semibold tracking-wide text-khaki">
-              Час Пик 2ПЛ · Запись на стул
+              Час Пик 2ПЛ · Заявка в ЛС @{TELEGRAM_HANDLE}
             </p>
             <h2
               id="booking-modal-title"
               className="mt-1 font-display text-2xl md:text-3xl font-bold tracking-tight text-ink"
             >
-              {submittedBooking ? 'Бронь подтверждена' : 'Оформить визит'}
+              {submittedBooking ? 'Отправьте заявку в Telegram' : 'Оформить визит'}
             </h2>
           </div>
           <button
@@ -127,12 +172,12 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         </div>
 
         {submittedBooking ? (
-          <div className="mt-6 space-y-6">
+          <div className="mt-6 space-y-5">
             <div className="border border-khaki bg-khaki/10 p-5">
               <div className="flex items-center gap-3 text-khaki">
                 <Check className="h-5 w-5 shrink-0" />
                 <span className="text-sm font-semibold">
-                  Стул закреплён. Охрана предупреждена.
+                  Заявка готова. Нажмите кнопку ниже, чтобы отправить её в ЛС @{TELEGRAM_HANDLE}.
                 </span>
               </div>
               <dl className="mt-4 space-y-2 border-t border-ink/10 pt-4 text-sm">
@@ -166,19 +211,49 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     Сегодня, {submittedBooking.time}
                   </dd>
                 </div>
+                {submittedBooking.promo && (
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-ink/70">Промокод</dt>
+                    <dd className="font-semibold text-ink">
+                      {submittedBooking.promo}
+                    </dd>
+                  </div>
+                )}
               </dl>
             </div>
 
-            <button
-              type="button"
-              onClick={handleResetAndClose}
-              className="w-full min-h-[44px] bg-ink px-6 py-3 text-sm font-semibold text-paper transition-colors hover:bg-khaki focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-khaki"
-            >
-              Готово
-            </button>
+            <div className="space-y-3">
+              <a
+                href={telegramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-full min-h-[48px] items-center justify-center gap-2 bg-khaki px-6 py-3 text-sm font-semibold text-paper transition-colors hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-khaki"
+              >
+                <Send className="h-4 w-4" />
+                <span>Отправить в ЛС @{TELEGRAM_HANDLE}</span>
+              </a>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={handleCopyText}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 border border-ink px-4 py-2.5 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-khaki"
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                  <span>{copied ? 'Текст скопирован' : 'Скопировать заявку'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetAndClose}
+                  className="min-h-[44px] border border-ink/30 px-4 py-2.5 text-xs font-semibold text-ink transition-colors hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-khaki"
+                >
+                  Закрыть
+                </button>
+              </div>
+            </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
             <div>
               <label
                 htmlFor="service-select"
@@ -267,22 +342,39 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 htmlFor="client-contact"
                 className="block text-xs font-semibold tracking-wide text-ink/80"
               >
-                Телефон или Telegram
+                Ваш Telegram или телефон
               </label>
               <input
                 id="client-contact"
                 type="text"
                 value={contact}
                 onChange={(e) => setContact(e.target.value)}
-                placeholder="+7 (999) 000-00-00 или @nik"
+                placeholder="@username или +7 (999) 000-00-00"
+                className="mt-2 w-full min-h-[44px] border border-ink bg-paper px-3 py-2.5 text-sm text-ink placeholder:text-ink/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-khaki"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="promo-code"
+                className="block text-xs font-semibold tracking-wide text-ink/80"
+              >
+                Промокод (если есть)
+              </label>
+              <input
+                id="promo-code"
+                type="text"
+                value={promoCode}
+                onChange={(e) => setPromoCode(e.target.value)}
+                placeholder="Чаисик в Радость, Чифир в сладость"
                 className="mt-2 w-full min-h-[44px] border border-ink bg-paper px-3 py-2.5 text-sm text-ink placeholder:text-ink/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-khaki"
               />
             </div>
 
             <div className="flex items-center justify-between border-t border-ink/15 pt-4 text-sm">
-              <span className="text-ink/70">К оплате на месте:</span>
+              <span className="text-ink/70">Заявка уйдёт в ЛС:</span>
               <span className="font-display text-lg font-bold text-khaki">
-                {selectedService.price}
+                @{TELEGRAM_HANDLE} · {selectedService.price}
               </span>
             </div>
 
@@ -294,9 +386,10 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
             <button
               type="submit"
-              className="w-full min-h-[44px] bg-khaki px-6 py-3 text-sm font-semibold text-paper transition-colors hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-khaki"
+              className="inline-flex w-full min-h-[44px] items-center justify-center gap-2 bg-khaki px-6 py-3 text-sm font-semibold text-paper transition-colors hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-khaki"
             >
-              Занять стул
+              <Send className="h-4 w-4" />
+              <span>Отправить заявку в @{TELEGRAM_HANDLE}</span>
             </button>
           </form>
         )}
