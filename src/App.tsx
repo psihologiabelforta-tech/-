@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, ShieldCheck, Scissors, Sparkles, Play, Crown, Camera } from 'lucide-react';
+import { ArrowUpRight, ShieldCheck, Scissors, Sparkles, Play, Crown, Camera, Ban } from 'lucide-react';
 import {
   BEST_CLIENT_PHOTOS,
+  BLACKLIST_ENTRIES,
   PRICE_LIST,
   STAFF_MEMBERS,
   StaffMember,
@@ -83,7 +84,13 @@ export default function App() {
               href="#price"
               className="whitespace-nowrap shrink-0 transition-colors hover:text-ink hover:underline underline-offset-4"
             >
-              Прайс и причёски
+              Прайс
+            </a>
+            <a
+              href="#blacklist"
+              className="whitespace-nowrap shrink-0 transition-colors hover:text-ink hover:underline underline-offset-4"
+            >
+              Чёрный список
             </a>
             <a
               href="#contacts"
@@ -367,8 +374,8 @@ export default function App() {
                       <FramedImage
                         src={member.src}
                         alt={`${member.role}: ${member.name}`}
-                        className="aspect-[4/3] w-full"
-                        imgClassName="object-top"
+                        className="aspect-[4/5] w-full"
+                        imgClassName={member.imagePosition || 'object-center'}
                       />
                     </div>
                   </div>
@@ -424,8 +431,8 @@ export default function App() {
                       <FramedImage
                         src={member.src}
                         alt={`${member.role}: ${member.name}`}
-                        className="aspect-[4/3] w-full"
-                        imgClassName={`object-top ${
+                        className="aspect-[4/5] w-full"
+                        imgClassName={`${member.imagePosition || 'object-center'} ${
                           member.isMonochrome ? 'grayscale contrast-125' : ''
                         }`}
                       />
@@ -645,6 +652,76 @@ export default function App() {
             )}
           </div>
         </section>
+
+        {/* Section 5: Blacklist ("Чёрный список": skitova & Криштиану Роналду) */}
+        <section id="blacklist" className="border-b border-ink/15 bg-paper text-ink">
+          <div className="mx-auto max-w-[1200px] px-4 py-16 md:px-8 md:py-24">
+            <div className="flex flex-col justify-between gap-4 border-b border-ink/15 pb-8 md:flex-row md:items-end">
+              <div>
+                <p className="text-xs font-semibold tracking-wide text-khaki">
+                  Служба безопасности 2ПЛ · Стоп-лист
+                </p>
+                <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink md:text-5xl [text-wrap:balance]">
+                  Чёрный список
+                </h2>
+              </div>
+              <p className="max-w-md text-sm leading-relaxed text-ink/75">
+                Лица, которым временно или навсегда закрыт доступ к креслу.
+                Охрана помнит каждого в лицо и со спины.
+              </p>
+            </div>
+
+            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+              {BLACKLIST_ENTRIES.map((entry) => (
+                <article
+                  key={entry.id}
+                  className="flex flex-col border-2 border-ink bg-paper"
+                >
+                  <div className="flex items-center justify-between border-b border-ink bg-ink px-5 py-3 text-paper">
+                    <span className="font-display text-sm font-semibold tracking-wide tabular-nums">
+                      {entry.caseNumber} · {entry.name}
+                    </span>
+                    <Ban className="h-4 w-4 text-khaki" />
+                  </div>
+
+                  <div className="border-b border-ink bg-paper p-3">
+                    <div className="border-2 border-ink bg-ink p-1">
+                      <FramedImage
+                        src={entry.src}
+                        alt={`Чёрный список: ${entry.name} — ${entry.reason}`}
+                        className="aspect-square w-full"
+                        imgClassName="object-center grayscale contrast-125"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-1 flex-col justify-between p-6">
+                    <div>
+                      <p className="text-xs font-semibold tracking-wide text-khaki">
+                        Причина внесения
+                      </p>
+                      <h3 className="mt-1 font-display text-2xl font-bold text-ink">
+                        {entry.name}
+                      </h3>
+                      <p className="mt-2 text-base font-semibold text-ink">
+                        {entry.reason}
+                      </p>
+                    </div>
+
+                    <div className="mt-6 flex items-center justify-between border-t border-ink/15 pt-4 text-xs font-semibold">
+                      <span className="text-ink/70">
+                        {entry.status}
+                      </span>
+                      <span className="text-khaki whitespace-nowrap shrink-0">
+                        Статус · Бан 2ПЛ
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
       </main>
 
       {/* Quiet Minimalist Footer */}
@@ -692,6 +769,9 @@ export default function App() {
               </a>
               <a href="#price" className="hover:text-paper">
                 Прайс
+              </a>
+              <a href="#blacklist" className="hover:text-paper">
+                Чёрный список
               </a>
             </div>
           </div>

@@ -17,6 +17,7 @@ export interface StaffMember {
   note: string;
   tier: 'lead' | 'crew';
   isMonochrome?: boolean;
+  imagePosition?: string;
 }
 
 export interface PriceItem {
@@ -74,6 +75,7 @@ export const STAFF_MEMBERS: StaffMember[] = [
     src: '/assets/aistudio/IMG_20261202_110958_169_33649099.jpg',
     note: 'Основатель барбершопа. Лично контролирует высоту корточек, качество пиццы и дух минимализма.',
     tier: 'lead',
+    imagePosition: 'object-[50%_28%]',
   },
   {
     id: 'head-barber',
@@ -83,6 +85,7 @@ export const STAFF_MEMBERS: StaffMember[] = [
     src: '/assets/aistudio/IMG_20261202_110853_025_fcb5eb38.jpg',
     note: 'Обладатель редкой регалии: «Титул за получение титула имеется». Ставит чёткий контур и не задаёт лишних вопросов.',
     tier: 'lead',
+    imagePosition: 'object-[50%_72%]',
   },
   {
     id: 'brad-pitt',
@@ -92,6 +95,7 @@ export const STAFF_MEMBERS: StaffMember[] = [
     src: '/assets/aistudio/images__28__ad7fa161.jpeg',
     note: 'Отвечает за голливудские кадры «До и После» в рамку почёта и подаёт салфетки от души.',
     tier: 'crew',
+    imagePosition: 'object-center',
   },
   {
     id: 'mop-crew',
@@ -101,6 +105,7 @@ export const STAFF_MEMBERS: StaffMember[] = [
     src: '/assets/aistudio/20261202_103750_fc031c40.jpg',
     note: 'Работают синхронно: пока барбер снимает лишнее, экипаж моментально убирает следы шедевра.',
     tier: 'crew',
+    imagePosition: 'object-center',
   },
   {
     id: 'security',
@@ -111,6 +116,7 @@ export const STAFF_MEMBERS: StaffMember[] = [
     note: 'Следит, чтобы за стрижку «100ддд» вовремя занесли пиццу, а ветчина и кирики были по ГОСТу.',
     tier: 'crew',
     isMonochrome: true,
+    imagePosition: 'object-center',
   },
 ];
 
@@ -165,4 +171,41 @@ export const TAG_TEMPLATES: string[] = [
   'Якорь',
   'Фристайл от руки',
 ];
+
+export interface BlacklistEntry {
+  id: string;
+  name: string;
+  reason: string;
+  src: string;
+  caseNumber: string;
+  status: string;
+}
+
+export const BLACKLIST_ENTRIES: BlacklistEntry[] = [
+  {
+    id: 'skitova',
+    name: 'skitova',
+    reason: 'За дахуя бесполезный говор',
+    src: '/assets/aistudio/IMG_20261201_093911_876_bd26d75d.jpg',
+    caseNumber: 'Дело №01',
+    status: 'Вход на стул закрыт',
+  },
+  {
+    id: 'ronaldo',
+    name: 'Криштиану Роналду',
+    reason: 'За неоплату причёски',
+    src: '/src/assets/images/ronaldo_blacklist_portrait_1796204518759.jpg',
+    caseNumber: 'Дело №02',
+    status: 'Долг: 1 пицца или кирики',
+  },
+  {
+    id: 'no-hood',
+    name: 'Нарушитель режима',
+    reason: 'За то, что снял капюшон',
+    src: '/assets/aistudio/IMG_20261202_124355_707_10a64949.jpg',
+    caseNumber: 'Дело №03',
+    status: 'Капюшон должен быть на месте',
+  },
+];
+
 
